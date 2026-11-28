@@ -1,5 +1,7 @@
-/* The Friday Ledger — original look: ink-navy paper, amber price tags, red verdict ink.
-   No external fonts or images; everything is local. */
+/* The Friday Ledger — original look: ink-navy paper, amber price tags, red
+   verdict ink. No external fonts or images; everything is local.
+   Palette tokens live in :root so the whole page can be re-skinned from one
+   place; every rule below reads them instead of repeating hex values. */
 
 :root {
   --ink: #14202e;
@@ -11,6 +13,8 @@
   --green: #0b6b3a;
   --muted: #5c6670;
 }
+
+/* Page shell: border-box everywhere, paper background, system font stack. */
 
 * { box-sizing: border-box; }
 
@@ -40,6 +44,9 @@ h3 { font-size: 17px; line-height: 1.35; margin: 8px 0 4px; }
 h3 a { color: var(--ink); text-decoration: none; }
 h3 a:hover { text-decoration: underline; }
 
+/* Hero: title, lede and the five headline numbers. The last stat (deepest
+   cut) is a sentence, so it gets a smaller font than the big numbers. */
+
 .hero { border-top: 4px solid var(--ink); border-bottom: 1px solid var(--line); padding: 18px 0 20px; }
 .kicker { text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; font-weight: 700; color: var(--accent); margin: 0; }
 .lede { max-width: 720px; font-size: 18px; margin: 0 0 18px; }
@@ -50,6 +57,9 @@ h3 a:hover { text-decoration: underline; }
 .stats dd { margin: 2px 0 0; font-size: 26px; font-weight: 800; }
 .stats div:last-child dd { font-size: 15px; line-height: 1.4; padding-top: 4px; }
 
+/* Controls: search + four selects. Labels stack above their fields; focus
+   gets a visible outline for keyboard users. */
+
 .controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 6px; }
 .controls label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .controls input, .controls select {
@@ -58,6 +68,10 @@ h3 a:hover { text-decoration: underline; }
 }
 .controls input:focus, .controls select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .count { color: var(--muted); font-size: 14px; margin: 6px 0 14px; }
+
+/* Deal cards: a responsive grid; each card is a column so the action buttons
+   sit on the bottom edge (margin-top: auto on .actions). Verdict badges are
+   pill-shaped, one colour per verdict — see the verdict table in README.md. */
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
@@ -81,6 +95,9 @@ h3 a:hover { text-decoration: underline; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 10px; padding: 24px; }
 
+/* Deal detail page: facts table, the "is it really a deal?" evidence box,
+   and the cross-store comparison table (this deal's row highlighted). */
+
 .detail { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-top: 12px; }
 .detail h1 { font-size: 30px; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 18px 0; }
@@ -94,6 +111,10 @@ h3 a:hover { text-decoration: underline; }
 .note { color: var(--muted); font-size: 13px; }
 
 footer { max-width: 1160px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: 13px; }
+
+/* Narrow screens: one column everywhere, full-width controls, the facts
+   table stacks, and the comparison table scrolls sideways instead of
+   squeezing. */
 
 @media (max-width: 640px) {
   h1 { font-size: 30px; }

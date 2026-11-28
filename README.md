@@ -10,6 +10,9 @@ usual price, discount, check time and an honest verdict on whether it is really 
 
 ## Headline numbers
 
+All four numbers below are computed from the deals in `app/data.js` (see "How the
+numbers are checked") — they are not typed in anywhere:
+
 - **64 deals** across 8 categories (TVs, laptops, audio, smart home, wearables, gaming, home & vacuum, kitchen) and 9 stores (Amazon, Best Buy, Walmart, Target, Costco, Kohl's, B&H Photo, Bass Pro Shops)
 - **$10,147 total potential savings** if you bought one of each
 - **40% average discount**
@@ -19,13 +22,37 @@ usual price, discount, check time and an honest verdict on whether it is really 
 
 ## How the verdict works
 
-- **NEW LOW** — the source calls it the lowest price ever tracked for that product.
-- **STRONG DEAL** — a deep cut (roughly 40%+ or a very large dollar saving) on a current model.
-- **GOOD DEAL** — a real saving, but not record-breaking.
-- **ROUTINE SALE** — a small cut; the page says so instead of dressing it up.
+Each deal carries one verdict, assigned when the price was read:
+
+| Verdict | Meaning | Badge |
+| --- | --- | --- |
+| **NEW LOW** | The source calls it the lowest price ever tracked for that product. | Red |
+| **STRONG DEAL** | A deep cut (roughly 40%+ or a very large dollar saving) on a current model. | Amber |
+| **GOOD DEAL** | A real saving, but not record-breaking. | Green |
+| **ROUTINE SALE** | A small cut; the page says so instead of dressing it up. | Grey |
+
+Percent off is always computed from sale price and usual price (`views.js`), never
+typed into the data, so a badge can never disagree with the prices beside it.
 
 Four products appear at two or three stores (AirPods Pro 3, MacBook Air M5, Dyson V9,
 AirTag 2) so the detail page compares the same product across stores, cheapest first.
+The `group` field in `app/data.js` links those rows together.
+
+## How the numbers are checked
+
+```sh
+node --input-type=module -e "
+import { deals } from './app/data.js';
+import { stats } from './app/views.js';
+const s = stats(deals);
+console.log(deals.length, 'deals,', '\$' + Math.round(s.totalSaved), 'total saved,',
+  s.avgPct + '% average,', s.newLows, 'new lows, deepest:',
+  s.best.title, '-' + Math.round((1 - s.best.price / s.best.was) * 100) + '%');
+"
+```
+
+Expected output: `64 deals, $10147 total saved, 40% average, 20 new lows,
+deepest: Beats Studio Pro Wireless Headphones -67%`.
 
 ## How to run it
 
@@ -36,7 +63,9 @@ node serve.ts
 
 No build step, no network requests: `app/` is plain HTML, CSS and vanilla JS, and all
 deal data lives in `app/data.js`. Each deal links out to its store; store links are
-ordinary `<a href>` links.
+ordinary `<a href>` links. The page reads its data from `app/data.js` at load and
+renders search, category/store filters, a minimum-discount filter and four sorts
+(biggest % off, most dollars saved, lowest price, best verdict first).
 
 ## Files
 
@@ -44,7 +73,7 @@ ordinary `<a href>` links.
 - `app/style.css` — the whole look (original design, no external fonts or images)
 - `app/main.js` — routes, search, filters and sorting
 - `app/views.js` — list, card, detail and cross-store comparison rendering
-- `app/data.js` — the 64 deals, one per line, with source and evidence each
+- `app/data.js` — the 64 deals, one object per deal, with source and evidence each
 - `main.ts` — copies `app/` and `screenshots/` to `/output` and writes `dossier.json`
 - `serve.ts` — tiny static server for local testing
 - `screenshots/` — 4 real renders of the site (desktop home, detail, filtered view, phone)

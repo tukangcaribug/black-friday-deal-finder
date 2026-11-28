@@ -1,16 +1,32 @@
-// HTML for each page, built from the deal data. Every value is escaped before it goes
-// into the page. Percent off and dollars saved are always computed from price/was.
+// HTML for each page, built from the deal data. Every value is escaped before
+// it goes into the page. Percent off and dollars saved are always computed
+// from price/was, never read from the data — so the numbers on screen can
+// never disagree with the prices.
+//
+// Verdicts (see README.md): NEW LOW is the lowest price ever tracked for the
+// product; STRONG DEAL is a deep cut on a current model; GOOD DEAL is a real
+// saving; ROUTINE SALE is a small cut the page says so about. The class names
+// below map each verdict to its badge colour in style.css.
 
-const escape = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const usd = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
+const escape = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const usd = (n) => {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return '$—';
+  return `$${v.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
+};
 const percentOff = (d) => Math.round((1 - d.price / d.was) * 100);
 const saved = (d) => d.was - d.price;
 const day = (iso) => new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC';
 const verdictClass = (v) => ({ 'NEW LOW': 'v-new', 'STRONG DEAL': 'v-strong', 'GOOD DEAL': 'v-good', 'ROUTINE SALE': 'v-routine' })[v] || 'v-good';
 
+// Headline numbers for the hero: total savings, average discount, deepest cut
+// and how many deals are new lows. Empty input yields zeros, not NaN.
 export function stats(deals) {
+  if (!deals || deals.length === 0) return { totalSaved: 0, avgPct: 0, best: null, newLows: 0 };
   const totalSaved = deals.reduce((a, d) => a + saved(d), 0);
   const avgPct = Math.round(deals.reduce((a, d) => a + percentOff(d), 0) / deals.length);
+  // Deepest cut wins; ties break by dollars saved, so a $200 saving beats a
+  // $40 saving at the same percent off.
   const best = [...deals].sort((a, b) => percentOff(b) - percentOff(a) || saved(b) - saved(a))[0];
   const newLows = deals.filter((d) => d.verdict === 'NEW LOW').length;
   return { totalSaved, avgPct, best, newLows };
@@ -35,9 +51,12 @@ export function rows(deals) {
 
 export function list(deals, filters) {
   const s = stats(deals);
+  // Filter options come from the data itself, so a new category or store in
+  // data.js shows up here with no other change.
   const cats = [...new Set(deals.map((d) => d.category))].sort();
   const stores = [...new Set(deals.map((d) => d.store))].sort();
   const opt = (v, label, sel) => `<option value="${escape(v)}"${sel === v ? ' selected' : ''}>${escape(label)}</option>`;
+  const deepest = s.best ? `${escape(s.best.title)} &middot; -${percentOff(s.best)}%` : '—';
   return `<section class="hero">
   <p class="kicker">Black Friday 2026 &middot; checked ${escape(filters.checkedLabel)}</p>
   <h1>The Friday Ledger</h1>
@@ -47,7 +66,7 @@ export function list(deals, filters) {
     <div><dt>Total you could save</dt><dd>${usd(Math.round(s.totalSaved))}</dd></div>
     <div><dt>Average discount</dt><dd>${s.avgPct}%</dd></div>
     <div><dt>New lows</dt><dd>${s.newLows}</dd></div>
-    <div><dt>Deepest cut</dt><dd>${escape(s.best.title)} &middot; -${percentOff(s.best)}%</dd></div>
+    <div><dt>Deepest cut</dt><dd>${deepest}</dd></div>
   </dl>
 </section>
 <section class="controls" aria-label="Find a deal">
@@ -64,6 +83,8 @@ export function list(deals, filters) {
 }
 
 export function deal(d, all) {
+  // Same product at other stores, if any: the detail page compares them,
+  // cheapest first, with this deal's row highlighted.
   const mates = d.group ? all.filter((x) => x.group === d.group && x.id !== d.id) : [];
   const compare = mates.length
     ? `<section class="compare"><h2>Same product, other stores</h2><table><thead><tr><th>Store</th><th>Price</th><th>Usual</th><th>Off</th><th></th></tr></thead><tbody>
