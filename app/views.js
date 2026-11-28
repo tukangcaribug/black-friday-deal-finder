@@ -32,6 +32,28 @@ export function stats(deals) {
   return { totalSaved, avgPct, best, newLows };
 }
 
+// Top deals by dollars saved, for the hero strip: the biggest cuts first,
+// ties broken by percent off. Returns the deals themselves so the strip can
+// link straight to each detail page.
+export function topSavers(deals, n = 5) {
+  if (!deals || deals.length === 0) return [];
+  return [...deals].sort((a, b) => saved(b) - saved(a) || percentOff(b) - percentOff(a)).slice(0, n);
+}
+
+// Savings by store: one row per store with its deal count and total dollars
+// saved, richest store first. Computed from the data, so a new store in
+// data.js shows up here with no other change.
+export function storeSummary(deals) {
+  const by = new Map();
+  for (const d of deals || []) {
+    const row = by.get(d.store) || { store: d.store, count: 0, totalSaved: 0 };
+    row.count += 1;
+    row.totalSaved += saved(d);
+    by.set(d.store, row);
+  }
+  return [...by.values()].sort((a, b) => b.totalSaved - a.totalSaved || b.count - a.count);
+}
+
 export function card(d) {
   return `<article class="card">
   <div class="card-top"><span class="cat">${escape(d.category)}</span><span class="verdict ${verdictClass(d.verdict)}">${escape(d.verdict)}</span></div>
@@ -57,6 +79,7 @@ export function list(deals, filters) {
   const stores = [...new Set(deals.map((d) => d.store))].sort();
   const opt = (v, label, sel) => `<option value="${escape(v)}"${sel === v ? ' selected' : ''}>${escape(label)}</option>`;
   const deepest = s.best ? `${escape(s.best.title)} &middot; -${percentOff(s.best)}%` : '—';
+  const storeCount = new Set(deals.map((d) => d.store)).size;
   return `<section class="hero">
   <p class="kicker">Black Friday 2026 &middot; checked ${escape(filters.checkedLabel)}</p>
   <h1>The Friday Ledger</h1>
@@ -66,8 +89,15 @@ export function list(deals, filters) {
     <div><dt>Total you could save</dt><dd>${usd(Math.round(s.totalSaved))}</dd></div>
     <div><dt>Average discount</dt><dd>${s.avgPct}%</dd></div>
     <div><dt>New lows</dt><dd>${s.newLows}</dd></div>
-    <div><dt>Deepest cut</dt><dd>${deepest}</dd></div>
+    <div><dt>Stores checked</dt><dd>${storeCount}</dd></div>
+    <div class="deep"><dt>Deepest cut</dt><dd>${deepest}</dd></div>
   </dl>
+</section>
+<section class="top5" aria-label="Biggest savings">
+  <h2>Biggest savings</h2>
+  <ol>
+    ${topSavers(deals).map((d, i) => `<li><span class="rank">${i + 1}</span> <a href="#/deal/${encodeURIComponent(d.id)}">${escape(d.title)}</a> <span class="top5-save">save ${usd(saved(d))}</span> <span class="top5-price">${usd(d.price)} <s>${usd(d.was)}</s></span></li>`).join('')}
+  </ol>
 </section>
 <section class="controls" aria-label="Find a deal">
   <label>Search <input id="q" type="search" placeholder="TV, AirPods, Dyson&hellip;" value="${escape(filters.q)}"></label>
@@ -78,8 +108,20 @@ export function list(deals, filters) {
     ${opt('pct', 'Biggest % off', filters.sort)}${opt('save', 'Most dollars saved', filters.sort)}${opt('price', 'Lowest price', filters.sort)}${opt('verdict', 'Best verdict first', filters.sort)}
   </select></label>
 </section>
+<div class="chips" role="group" aria-label="Quick filters">
+  <button type="button" id="chip-new" aria-pressed="${filters.onlyNew ? 'true' : 'false'}"${filters.onlyNew ? ' class="on"' : ''}>New lows only</button>
+  <button type="button" id="chip-deep" aria-pressed="${filters.mind >= 50 ? 'true' : 'false'}"${filters.mind >= 50 ? ' class="on"' : ''}>50% off or more</button>
+  <button type="button" id="chip-cheap" aria-pressed="${filters.maxPrice > 0 ? 'true' : 'false'}"${filters.maxPrice > 0 ? ' class="on"' : ''}>Under $100</button>
+  <button type="button" id="chip-clear">Clear filters</button>
+</div>
 <p class="count" id="count"></p>
-<div id="results">${rows(filters.shown)}</div>`;
+<div id="results">${rows(filters.shown)}</div>
+<section class="stores" aria-label="Savings by store">
+  <h2>Savings by store</h2>
+  <table><thead><tr><th>Store</th><th>Deals</th><th>Total saved</th></tr></thead><tbody>
+    ${storeSummary(deals).map((r) => `<tr><td>${escape(r.store)}</td><td>${r.count}</td><td>${usd(Math.round(r.totalSaved))}</td></tr>`).join('')}
+  </tbody></table>
+</section>`;
 }
 
 export function deal(d, all) {

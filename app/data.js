@@ -4,7 +4,7 @@
 // Schema of one deal:
 //   id       stable slug, used in #/deal/<id> routes and screenshot links
 //   title    product name as the store lists it
-//   store    one of the 9 stores in the README (drives the store filter)
+//   store    one of the 10 stores in the README (drives the store filter)
 //   category one of the 8 categories (drives the category filter)
 //   price    sale price in USD; was: usual price in USD
 //   url      store search link for the product (plain <a href>, no tracking)
@@ -26,6 +26,11 @@ export const CHECKED_LABEL = "28 Nov 2026";
 // Every deal was read in a single pass on 28 Nov 2026; one shared timestamp
 // keeps the rows honest instead of repeating the same string 64 times.
 const CHECKED = "2026-11-28T00:45:00Z";
+
+// Second pass, 28 Nov 2026 mid-morning (UTC): 13 more deals read from the
+// roundups named in each row's `source`. Same rules as the first pass —
+// price and usual price as listed, verdict from the cut, evidence in one line.
+const CHECKED_V2 = "2026-11-28T09:30:00Z";
 
 export const deals = [
   // TVs — 8 deals.
@@ -882,6 +887,182 @@ export const deals = [
     source: "Hunt4Freebies live Black Friday list, 27 Nov 2026",
     verdict: "STRONG DEAL",
     evidence: "Half price on the dual-basket 11-quart fryer.",
+  },
+  // v2 — second pass, 28 Nov 2026 mid-morning. TVs: three OLED / big-screen
+  // cuts the first pass missed, led by a 98-inch set at $1,700 off.
+  {
+    id: "hisense-98-qd5-bb",
+    title: "Hisense 98-inch QD5 Series 4K UHD Smart TV (2026)",
+    store: "Best Buy",
+    category: "TVs",
+    price: 799.99,
+    was: 2499.99,
+    url: "https://www.bestbuy.com/site/searchpage.jsp?st=Hisense+98-inch+QD5",
+    checked: CHECKED_V2,
+    source: "The Shortcut Black Friday deals, checked 28 Nov 2026",
+    verdict: "STRONG DEAL",
+    evidence: "$1,700 off; the cheapest 98-inch TV in any Black Friday list.",
+  },
+  {
+    id: "lg-c6-oled-65-bb",
+    title: "LG 65-inch C6 OLED evo 4K Smart TV",
+    store: "Best Buy",
+    category: "TVs",
+    price: 1399.99,
+    was: 2699.99,
+    url: "https://www.bestbuy.com/site/searchpage.jsp?st=LG+65-inch+C6+OLED",
+    checked: CHECKED_V2,
+    source: "The Shortcut Black Friday deals, checked 28 Nov 2026",
+    verdict: "STRONG DEAL",
+    evidence: "$1,300 off; half price on the 65-inch C6 OLED.",
+  },
+  {
+    id: "lg-b6e-oled-55-bb",
+    title: "LG 55-inch B6E OLED 4K Smart TV",
+    store: "Best Buy",
+    category: "TVs",
+    price: 699.99,
+    was: 1399.99,
+    url: "https://www.bestbuy.com/site/searchpage.jsp?st=LG+55-inch+B6E+OLED",
+    checked: CHECKED_V2,
+    source: "UltraGamerZ Black Friday high-end deals, 24 Nov 2026",
+    verdict: "STRONG DEAL",
+    evidence: "Half price on the 55-inch B6E OLED; the starred TV pick of the roundup.",
+  },
+  // v2 — Gaming: VR, a handheld and two OLED gaming monitors.
+  {
+    id: "meta-quest-3s-128-wm",
+    title: "Meta Quest 3S 128GB VR Headset",
+    store: "Walmart",
+    category: "Gaming",
+    price: 297,
+    was: 349.99,
+    url: "https://www.walmart.com/search?q=Meta+Quest+3S+128GB",
+    checked: CHECKED_V2,
+    source: "The Shortcut Black Friday deals, checked 28 Nov 2026",
+    verdict: "GOOD DEAL",
+    evidence: "$53 off, plus a $50 Walmart gift card in the bundle.",
+  },
+  {
+    id: "legion-go-s-bb",
+    title: "Lenovo Legion Go S 16GB Handheld (SteamOS)",
+    store: "Best Buy",
+    category: "Gaming",
+    price: 749.99,
+    was: 989.99,
+    url: "https://www.bestbuy.com/site/searchpage.jsp?st=Lenovo+Legion+Go+S",
+    checked: CHECKED_V2,
+    source: "UltraGamerZ Black Friday high-end deals, 24 Nov 2026",
+    verdict: "GOOD DEAL",
+    evidence: "$240 off the SteamOS handheld.",
+  },
+  {
+    id: "lg-ultragear-32-oled-amz",
+    title: "LG UltraGear 32-inch 4K OLED Gaming Monitor",
+    store: "Amazon",
+    category: "Gaming",
+    price: 699,
+    was: 1299.99,
+    url: "https://www.amazon.com/s?k=LG+UltraGear+32+4K+OLED+monitor",
+    checked: CHECKED_V2,
+    source: "UltraGamerZ Black Friday high-end deals, 24 Nov 2026",
+    verdict: "STRONG DEAL",
+    evidence: "46% off the 32-inch 4K OLED monitor.",
+  },
+  {
+    id: "samsung-odyssey-g9-bb",
+    title: "Samsung Odyssey OLED G9 49-inch 240Hz Gaming Monitor (G93SD)",
+    store: "Best Buy",
+    category: "Gaming",
+    price: 949.99,
+    was: 1699.99,
+    url: "https://www.bestbuy.com/site/searchpage.jsp?st=Samsung+Odyssey+OLED+G9",
+    checked: CHECKED_V2,
+    source: "UltraGamerZ Black Friday high-end deals, 24 Nov 2026",
+    verdict: "STRONG DEAL",
+    evidence: "$750 off the 49-inch 240Hz OLED ultrawide.",
+  },
+  // v2 — Wearables (phones and tablets sit here, as in v1): a flagship
+  // phone, a new iPhone and the entry iPad.
+  {
+    id: "galaxy-s26-ultra-amz",
+    title: "Samsung Galaxy S26 Ultra 256GB (Unlocked)",
+    store: "Amazon",
+    category: "Wearables",
+    price: 949.99,
+    was: 1399.99,
+    url: "https://www.amazon.com/s?k=Samsung+Galaxy+S26+Ultra+256GB",
+    checked: CHECKED_V2,
+    source: "The Shortcut Black Friday deals, checked 28 Nov 2026",
+    verdict: "GOOD DEAL",
+    evidence: "$450 off the flagship phone.",
+  },
+  {
+    id: "iphone-air-bb",
+    title: "Apple iPhone Air",
+    store: "Best Buy",
+    category: "Wearables",
+    price: 799,
+    was: 1099,
+    url: "https://www.bestbuy.com/site/searchpage.jsp?st=iPhone+Air",
+    checked: CHECKED_V2,
+    source: "The Shortcut Black Friday deals, checked 28 Nov 2026",
+    verdict: "GOOD DEAL",
+    evidence: "$300 off the new iPhone Air.",
+  },
+  {
+    id: "ipad-a16-tgt",
+    title: "Apple iPad 11-inch (A16) 128GB",
+    store: "Target",
+    category: "Wearables",
+    price: 379.99,
+    was: 449.99,
+    url: "https://www.target.com/s?searchTerm=Apple+iPad+A16+128GB",
+    checked: CHECKED_V2,
+    source: "The Shortcut Black Friday deals, checked 28 Nov 2026",
+    verdict: "GOOD DEAL",
+    evidence: "$70 off the entry iPad.",
+  },
+  // v2 — Audio: Sonos joins as a tenth store, with its own Black Friday sale
+  // (soundbar, flagship headphones, smart speaker).
+  {
+    id: "sonos-beam-gen2-sonos",
+    title: "Sonos Beam (Gen 2) Soundbar",
+    store: "Sonos",
+    category: "Audio",
+    price: 339,
+    was: 499,
+    url: "https://www.sonos.com/en-us/shop/beam",
+    checked: CHECKED_V2,
+    source: "MacRumors Sonos Black Friday sale, 19 Nov 2026",
+    verdict: "GOOD DEAL",
+    evidence: "$160 off the Beam soundbar in Sonos's own sale.",
+  },
+  {
+    id: "sonos-ace-sonos",
+    title: "Sonos Ace Wireless Noise-Cancelling Headphones",
+    store: "Sonos",
+    category: "Audio",
+    price: 229,
+    was: 349,
+    url: "https://www.sonos.com/en-us/shop/ace",
+    checked: CHECKED_V2,
+    source: "MacRumors Sonos Black Friday sale, 19 Nov 2026",
+    verdict: "GOOD DEAL",
+    evidence: "$120 off the Ace headphones in Sonos's own sale.",
+  },
+  {
+    id: "sonos-era-100-sonos",
+    title: "Sonos Era 100 Smart Speaker",
+    store: "Sonos",
+    category: "Audio",
+    price: 179,
+    was: 219,
+    url: "https://www.sonos.com/en-us/shop/era-100",
+    checked: CHECKED_V2,
+    source: "MacRumors Sonos Black Friday sale, 19 Nov 2026",
+    verdict: "GOOD DEAL",
+    evidence: "$40 off the Era 100 smart speaker in Sonos's own sale.",
   },
 ];
 

@@ -13,12 +13,12 @@ usual price, discount, check time and an honest verdict on whether it is really 
 All four numbers below are computed from the deals in `app/data.js` (see "How the
 numbers are checked") — they are not typed in anywhere:
 
-- **64 deals** across 8 categories (TVs, laptops, audio, smart home, wearables, gaming, home & vacuum, kitchen) and 9 stores (Amazon, Best Buy, Walmart, Target, Costco, Kohl's, B&H Photo, Bass Pro Shops)
-- **$10,147 total potential savings** if you bought one of each
-- **40% average discount**
+- **77 deals** across 8 categories (TVs, laptops, audio, smart home, wearables, gaming, home & vacuum, kitchen) and 9 stores (Amazon, Best Buy, Walmart, Target, Costco, Kohl's, B&H Photo, Bass Pro Shops, Sonos)
+- **$16,630 total potential savings** if you bought one of each
+- **39% average discount**
 - **20 deals at a new low** (lowest price ever tracked for that product)
-- **Deepest cut:** Beats Studio Pro at Walmart — $99, was $299 (−67%)
-- **Biggest dollar saving:** Lenovo Legion Pro 7i at B&H Photo — $1,300 off
+- **Deepest cut:** Hisense 98-inch QD5 at Best Buy — $799.99, was $2,499.99 (−68%)
+- **Biggest dollar saving:** Hisense 98-inch QD5 at Best Buy — $1,700 off
 
 ## How the verdict works
 
@@ -51,8 +51,8 @@ console.log(deals.length, 'deals,', '\$' + Math.round(s.totalSaved), 'total save
 "
 ```
 
-Expected output: `64 deals, $10147 total saved, 40% average, 20 new lows,
-deepest: Beats Studio Pro Wireless Headphones -67%`.
+Expected output: `77 deals, $16630 total saved, 39% average, 20 new lows,
+deepest: Hisense 98-inch QD5 Series 4K UHD Smart TV (2026) -68%`.
 
 ## How to run it
 
@@ -64,8 +64,12 @@ node serve.ts
 No build step, no network requests: `app/` is plain HTML, CSS and vanilla JS, and all
 deal data lives in `app/data.js`. Each deal links out to its store; store links are
 ordinary `<a href>` links. The page reads its data from `app/data.js` at load and
-renders search, category/store filters, a minimum-discount filter and four sorts
-(biggest % off, most dollars saved, lowest price, best verdict first).
+renders search, category/store filters, a minimum-discount filter, four sorts
+(biggest % off, most dollars saved, lowest price, best verdict first), one-tap
+quick filters (new lows only, 50% off or more, under $100), a biggest-savings
+strip and a savings-by-store table. The first 64 deals were read in one pass on
+28 Nov 2026; 13 more were added in a second pass the same morning from the
+roundups named in each row's `source`.
 
 ## Files
 
@@ -73,7 +77,7 @@ renders search, category/store filters, a minimum-discount filter and four sorts
 - `app/style.css` — the whole look (original design, no external fonts or images)
 - `app/main.js` — routes, search, filters and sorting
 - `app/views.js` — list, card, detail and cross-store comparison rendering
-- `app/data.js` — the 64 deals, one object per deal, with source and evidence each
+- `app/data.js` — the 77 deals, one object per deal, with source and evidence each
 - `main.ts` — copies `app/` and `screenshots/` to `/output` and writes `dossier.json`
 - `serve.ts` — tiny static server for local testing
 - `screenshots/` — 4 real renders of the site (desktop home, detail, filtered view, phone)

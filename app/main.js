@@ -25,7 +25,9 @@ const verdictRank = { 'NEW LOW': 0, 'STRONG DEAL': 1, 'GOOD DEAL': 2, 'ROUTINE S
 const rankOf = (v) => verdictRank[v] ?? 99;
 
 // Live filter + sort state; `mind` is the minimum discount in percent.
-const state = { q: '', cat: '', store: '', mind: 0, sort: 'pct' };
+// `onlyNew` keeps only NEW LOW verdicts; `maxPrice` caps the sale price
+// (0 means no cap). Both are set by the quick-filter chips in views.js.
+const state = { q: '', cat: '', store: '', mind: 0, sort: 'pct', onlyNew: false, maxPrice: 0 };
 
 export function applyFilters(all, s) {
   const q = s.q.trim().toLowerCase();
@@ -34,6 +36,8 @@ export function applyFilters(all, s) {
       (s.cat === '' || d.category === s.cat) &&
       (s.store === '' || d.store === s.store) &&
       percentOff(d) >= s.mind &&
+      (!s.onlyNew || d.verdict === 'NEW LOW') &&
+      (s.maxPrice === 0 || d.price < s.maxPrice) &&
       (q === '' || `${d.title} ${d.store} ${d.category} ${d.verdict}`.toLowerCase().includes(q)),
   );
   // Sort comparators. `pct` and `save` break ties by dollars saved, so the
@@ -85,6 +89,20 @@ function renderList() {
   bind('store', 'store');
   bind('mind', 'mind', (v) => Number(v));
   bind('sort', 'sort');
+  // Quick-filter chips: each toggles one slice of the state and re-renders
+  // the whole board so the chip's pressed state and the selects stay in
+  // sync. "Clear filters" resets everything, including the search box.
+  const chip = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => { fn(); renderList(); });
+  };
+  chip('chip-new', () => { state.onlyNew = !state.onlyNew; });
+  chip('chip-deep', () => { state.mind = state.mind >= 50 ? 0 : 50; });
+  chip('chip-cheap', () => { state.maxPrice = state.maxPrice > 0 ? 0 : 100; });
+  chip('chip-clear', () => {
+    state.q = ''; state.cat = ''; state.store = ''; state.mind = 0;
+    state.sort = 'pct'; state.onlyNew = false; state.maxPrice = 0;
+  });
 }
 
 function refreshResults() {

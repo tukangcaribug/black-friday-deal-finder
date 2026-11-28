@@ -2,7 +2,7 @@
 // standard library only).
 //
 // What this program does: the site itself is the plain static files in app/
-// (index.html + ES modules + CSS, no build step), holding 64 real Black Friday
+// (index.html + ES modules + CSS, no build step), holding 77 real Black Friday
 // 2026 deals; nothing the site runs, styles or shows loads over the network, and
 // each deal links out to its store. This file hands the entry in: it copies app/
 // and screenshots/ from beside this file into /output and writes
